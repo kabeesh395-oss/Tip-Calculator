@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Career Hub</string>
+    <string name="nav_hub">Hub</string>
+    <string name="nav_resume">Resume</string>
+    <string name="nav_roadmap">Roadmap</string>
+    <string name="nav_opensource">Open Source</string>
+    <string name="nav_interview">Interview</string>
+    <string name="sign_in_title">Career Hub</string>
+    <string name="sign_in_subtitle">Calibrate your engineering profile, audit resumes with ATS intelligence, explore open-source GitHub repositories, and practice interviews.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="profile_title">Career Profile &amp; Calibration</string>
+    <string name="not_detected">Not detected</string>
+    <string name="not_connected">Not connected</string>
+    <string name="no_data_yet">No data yet</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Career Hub",
+  "description": "AI-powered career development platform with ATS resume auditing, career roadmap calibration, interview preparation, and live open-source GitHub repository exploration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "CareerProfile": {
+      "title": "CareerProfile",
+      "description": "User career profile, target role, background, GitHub handle, and calibrated technical skills.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "currentStatus": { "type": "string", "description": "Current career stage (e.g., College Student, Software Developer)" },
+        "targetRole": { "type": "string", "description": "Target career role" },
+        "experienceYears": { "type": "integer", "description": "Years of relevant experience" },
+        "bio": { "type": "string", "description": "Short career summary" },
+        "githubUsername": { "type": "string", "description": "Linked GitHub username or empty string if not connected" },
+        "skills": { "type": "array", "description": "Calibrated skills formatted as Name|LEVEL" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "displayName", "currentStatus", "targetRole", "experienceYears", "bio", "githubUsername", "skills", "createdAt", "updatedAt"]
+    },
+    "RoadmapStep": {
+      "title": "RoadmapStep",
+      "description": "Personalized career roadmap milestone for skill gap closure.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "title": { "type": "string", "description": "Milestone title" },
+        "description": { "type": "string", "description": "Actionable details for the milestone" },
+        "category": { "type": "string", "description": "Skill or domain category" },
+        "phase": { "type": "string", "description": "Roadmap phase" },
+        "status": { "type": "string", "enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED"], "description": "Completion state" },
+        "priority": { "type": "integer", "description": "Priority rank 1 to 5" },
+        "resourceUrl": { "type": "string", "description": "Optional learning or repository URL" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "title", "description", "category", "phase", "status", "priority", "createdAt", "updatedAt"]
+    },
+    "ResumeAudit": {
+      "title": "ResumeAudit",
+      "description": "ATS resume audit report generated from actual extracted resume text.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "fileName": { "type": "string", "description": "Uploaded file name or Pasted Resume" },
+        "targetRole": { "type": "string", "description": "Target role evaluated against" },
+        "wordCount": { "type": "integer", "description": "Extracted word count" },
+        "atsScore": { "type": "integer", "description": "ATS alignment score 0-100" },
+        "summary": { "type": "string", "description": "Audit executive summary" },
+        "extractedEmail": { "type": "string", "description": "Extracted email or Not detected" },
+        "extractedLinks": { "type": "array", "description": "Extracted profile/portfolio URLs" },
+        "matchedKeywords": { "type": "array", "description": "Keywords found in extracted text" },
+        "missingKeywords": { "type": "array", "description": "Missing keywords for target role" },
+        "strengths": { "type": "array", "description": "Identified resume strengths" },
+        "improvements": { "type": "array", "description": "Actionable rewrite recommendations" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "fileName", "targetRole", "wordCount", "atsScore", "summary", "extractedEmail", "extractedLinks", "matchedKeywords", "missingKeywords", "strengths", "improvements", "createdAt", "updatedAt"]
+    },
+    "SavedRepo": {
+      "title": "SavedRepo",
+      "description": "Bookmarked open-source GitHub repository for learning or contribution.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "githubRepoId": { "type": "integer", "description": "Numeric GitHub repository ID" },
+        "fullName": { "type": "string", "description": "owner/repo full name" },
+        "description": { "type": "string", "description": "Repository description" },
+        "language": { "type": "string", "description": "Primary programming language" },
+        "stars": { "type": "integer", "description": "GitHub star count at save time" },
+        "forks": { "type": "integer", "description": "GitHub fork count at save time" },
+        "htmlUrl": { "type": "string", "description": "Repository web URL" },
+        "studyStatus": { "type": "string", "enum": ["SAVED", "STUDYING", "CONTRIBUTED"], "description": "User tracking status" },
+        "notes": { "type": "string", "description": "Personal architecture or contribution notes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "githubRepoId", "fullName", "description", "language", "stars", "forks", "htmlUrl", "studyStatus", "notes", "createdAt", "updatedAt"]
+    },
+    "InterviewSession": {
+      "title": "InterviewSession",
+      "description": "Recorded technical or behavioral interview practice attempt with AI evaluation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "topic": { "type": "string", "description": "Interview category" },
+        "targetRole": { "type": "string", "description": "Target career role" },
+        "question": { "type": "string", "description": "Interview question prompt" },
+        "userAnswer": { "type": "string", "description": "Candidate written response" },
+        "score": { "type": "integer", "description": "Evaluation score 0-100" },
+        "feedbackSummary": { "type": "string", "description": "Detailed actionable critique" },
+        "strengths": { "type": "array", "description": "Strong points in the answer" },
+        "gaps": { "type": "array", "description": "Missed concepts or improvements" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "topic", "targetRole", "question", "userAnswer", "score", "feedbackSummary", "strengths", "gaps", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/CareerProfile" },
+      "description": "User-scoped career profile and skill calibration document."
+    },
+    "/users/{userId}/roadmapSteps/{stepId}": {
+      "schema": { "$ref": "#/entities/RoadmapStep" },
+      "description": "User-scoped career roadmap milestones."
+    },
+    "/users/{userId}/resumeAudits/{auditId}": {
+      "schema": { "$ref": "#/entities/ResumeAudit" },
+      "description": "User-scoped ATS resume audit history."
+    },
+    "/users/{userId}/savedRepos/{repoId}": {
+      "schema": { "$ref": "#/entities/SavedRepo" },
+      "description": "User-scoped bookmarked open-source GitHub repositories."
+    },
+    "/users/{userId}/interviewSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "User-scoped AI interview practice sessions."
+    }
+  }
+}

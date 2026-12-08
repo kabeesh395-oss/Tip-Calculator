@@ -1,0 +1,210 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list &&
+             listVal.size() <= maxItems &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidCareerProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() <= 80 &&
+             data.currentStatus is string && data.currentStatus.size() <= 80 &&
+             data.targetRole is string && data.targetRole.size() <= 80 &&
+             data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 60 &&
+             data.bio is string && data.bio.size() <= 500 &&
+             data.githubUsername is string && data.githubUsername.size() <= 60 &&
+             isValidStringList(data.skills, 40) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRoadmapStep(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.phase is string && data.phase.size() >= 1 && data.phase.size() <= 40 &&
+             data.status in ['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED'] &&
+             data.priority is int && data.priority >= 1 && data.priority <= 5 &&
+             (!('resourceUrl' in data) || data.resourceUrl == null || (data.resourceUrl is string && data.resourceUrl.size() <= 400)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidResumeAudit(data, userId) {
+      return data.userId == userId &&
+             data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200 &&
+             data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 80 &&
+             data.wordCount is int && data.wordCount >= 0 && data.wordCount <= 50000 &&
+             data.atsScore is int && data.atsScore >= 0 && data.atsScore <= 100 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 2000 &&
+             data.extractedEmail is string && data.extractedEmail.size() <= 150 &&
+             isValidStringList(data.extractedLinks, 15) &&
+             isValidStringList(data.matchedKeywords, 40) &&
+             isValidStringList(data.missingKeywords, 40) &&
+             isValidStringList(data.strengths, 15) &&
+             isValidStringList(data.improvements, 15) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedRepo(data, userId) {
+      return data.userId == userId &&
+             data.githubRepoId is int && data.githubRepoId > 0 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 200 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.language is string && data.language.size() <= 60 &&
+             data.stars is int && data.stars >= 0 && data.stars <= 10000000 &&
+             data.forks is int && data.forks >= 0 && data.forks <= 10000000 &&
+             data.htmlUrl is string && data.htmlUrl.size() >= 1 && data.htmlUrl.size() <= 400 &&
+             data.studyStatus in ['SAVED', 'STUDYING', 'CONTRIBUTED'] &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInterviewSession(data, userId) {
+      return data.userId == userId &&
+             data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 80 &&
+             data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 80 &&
+             data.question is string && data.question.size() >= 1 && data.question.size() <= 1500 &&
+             data.userAnswer is string && data.userAnswer.size() >= 1 && data.userAnswer.size() <= 6000 &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.feedbackSummary is string && data.feedbackSummary.size() >= 1 && data.feedbackSummary.size() <= 2500 &&
+             isValidStringList(data.strengths, 10) &&
+             isValidStringList(data.gaps, 10) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- USER PROFILE & SUBCOLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'currentStatus', 'targetRole', 'experienceYears', 'bio', 'githubUsername', 'skills', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'currentStatus', 'targetRole', 'experienceYears', 'bio', 'githubUsername', 'skills', 'createdAt', 'updatedAt']) &&
+                       isValidCareerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidCareerProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'currentStatus', 'targetRole', 'experienceYears', 'bio', 'githubUsername', 'skills', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 1. Career Roadmap Milestones
+      match /roadmapSteps/{stepId} {
+        allow get: if isOwner(userId) && isValidId(stepId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(stepId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'description', 'category', 'phase', 'status', 'priority', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'description', 'category', 'phase', 'status', 'priority', 'resourceUrl', 'createdAt', 'updatedAt']) &&
+                         isValidRoadmapStep(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(stepId) &&
+                         isValidRoadmapStep(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'phase', 'status', 'priority', 'resourceUrl', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(stepId);
+      }
+
+      // 2. Resume ATS Audits
+      match /resumeAudits/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(auditId) &&
+                         incoming().keys().hasAll(['userId', 'fileName', 'targetRole', 'wordCount', 'atsScore', 'summary', 'extractedEmail', 'extractedLinks', 'matchedKeywords', 'missingKeywords', 'strengths', 'improvements', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fileName', 'targetRole', 'wordCount', 'atsScore', 'summary', 'extractedEmail', 'extractedLinks', 'matchedKeywords', 'missingKeywords', 'strengths', 'improvements', 'createdAt', 'updatedAt']) &&
+                         isValidResumeAudit(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(auditId);
+      }
+
+      // 3. Saved Open-Source GitHub Repositories
+      match /savedRepos/{repoId} {
+        allow get: if isOwner(userId) && isValidId(repoId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(repoId) &&
+                         incoming().keys().hasAll(['userId', 'githubRepoId', 'fullName', 'description', 'language', 'stars', 'forks', 'htmlUrl', 'studyStatus', 'notes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'githubRepoId', 'fullName', 'description', 'language', 'stars', 'forks', 'htmlUrl', 'studyStatus', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidSavedRepo(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(repoId) &&
+                         isValidSavedRepo(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().githubRepoId == existing().githubRepoId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['studyStatus', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['studyStatus', 'notes', 'stars', 'forks', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(repoId);
+      }
+
+      // 4. Interview Practice Sessions
+      match /interviewSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'topic', 'targetRole', 'question', 'userAnswer', 'score', 'feedbackSummary', 'strengths', 'gaps', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'topic', 'targetRole', 'question', 'userAnswer', 'score', 'feedbackSummary', 'strengths', 'gaps', 'createdAt', 'updatedAt']) &&
+                         isValidInterviewSession(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}
