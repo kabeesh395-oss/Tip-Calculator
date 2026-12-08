@@ -1,6 +1,6 @@
 {
-  "name": "Career Hub",
-  "description": "AI-powered career development platform with ATS resume auditing, career roadmap calibration, interview preparation, and live open-source GitHub repository exploration.",
+  "name": "Tip Calculator",
+  "description": "Interactive Material 3 bill and tip calculator with live per-person split, 0-30% tip slider, safe input parsing, and two-decimal precision.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
